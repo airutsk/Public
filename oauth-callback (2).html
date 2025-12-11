@@ -1,13 +1,12 @@
+修正版（エラー表示版）
+
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <title>X OAuth 認証コールバック</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 20px;
-    }
     #debug-info {
       background-color: #f8f9fa;
       border: 1px solid #ddd;
@@ -17,10 +16,6 @@
       white-space: pre-wrap;
       word-break: break-all;
     }
-    #error-message {
-      color: red;
-      font-weight: bold;
-    }
   </style>
 </head>
 <body>
@@ -28,9 +23,9 @@
   <div id="instructions" style="display: none;">
     <p>このページは認証用です。</p>
     <ol>
-      <li>直接このURLにアクセスした場合は、「現在のURL」をコピーし、Callback URLの設定に貼り付けて保存してください。  
+      <li>直接このURLにアクセスした場合は、「現在のURL」をコピーし、Callback URLの設定に貼り付けて保存してください。
         スプレッドシートの「X(Twitter) Callback URL」とX Developer Portalの「Callback URL」の２箇所で同じURLを入力してください。</li>
-      <li>「X(Twitter) APIの認証!」の認証リンクからアクセスしてください。</li>
+      <li>「X(Twitter) APIの認証!」の認証リンクからアクセスしてください</li>
     </ol>
   </div>
   
@@ -40,15 +35,13 @@
     <p>認証処理を実行中です。5秒後に自動的にリダイレクトされます。</p>
     <p>自動的にリダイレクトされない場合は、下記のリンクをクリックしてください。</p>
     <p><a id="redirect-link" href="#">リダイレクトする</a></p>
-    <div id="error-message" style="display: none;">
-      エラー: 認証パラメータが見つかりません。X(Twitter)認証プロセスを最初からやり直してください。
+    <div id="error-message" style="display: none; color: red;">
+      <p>エラー: 認証パラメータが見つかりません。X(Twitter)認証プロセスを最初からやり直してください。</p>
     </div>
   </div>
 
   <div id="debug-info" style="display: none;"></div>
-
   <script>
-    // GitHub Pages でも利用可能なように直接URLを記載
     const CALLBACK_BASE_URL = 'https://script.google.com/macros/d/1GJgSueZW-CkTSx_DUJ9lKTZ018mOknn2SCMGjq0bbU1iAsD8dzsrTrXl/usercallback';
 
     const queryString = window.location.search;
@@ -63,8 +56,6 @@
           '<p><strong>クエリパラメータ:</strong> ' + queryString + '</p>';
         debugDiv.style.display = 'block';
       }
-      console.log("現在のURL:", window.location.href);
-      console.log("クエリパラメータ:", queryString);
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -73,16 +64,18 @@
       const instructions = document.getElementById('instructions');
       const authProcess = document.getElementById('authProcess');
       const errorMessage = document.getElementById('error-message');
-      const redirectLink = document.getElementById('redirect-link');
 
       if (hasParams) {
         instructions.style.display = 'none';
         authProcess.style.display = 'block';
 
+        // 必須パラメータがあるか確認
         if (urlParams.has('code') && urlParams.has('state')) {
-          redirectLink.href = CALLBACK_BASE_URL + '?' + urlParams.toString();
+          document.getElementById('redirect-link').href =
+            CALLBACK_BASE_URL + '?' + urlParams.toString();
           redirectToCallback('?' + urlParams.toString());
         } else {
+          // パラメータ不足 → エラーメッセージ表示
           errorMessage.style.display = 'block';
         }
       } else {
